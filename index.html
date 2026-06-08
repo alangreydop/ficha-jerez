@@ -211,7 +211,7 @@
       <button type="button" class="primary" onclick="enviar()">Enviar a Producción</button>
       <button type="button" class="ghost" onclick="guardarPDF()">Guardar en PDF</button>
     </div>
-    <p class="actions-note">Al enviar se genera tu ficha en PDF. En el móvil podrás adjuntarla directamente al correo o a WhatsApp; en ordenador se descarga y se adjunta al correo a Producción.</p>
+    <p class="actions-note">Al enviar se descarga tu ficha en PDF y se abre tu correo hacia Producción (fabian@nuestracosacreativa.com). Adjunta el PDF descargado antes de mandar el correo.</p>
   </form>
 
   <footer>Documento interno de Nuestra Cosa Creativa, S.L. — contiene datos personales. Trátese con confidencialidad.</footer>
@@ -347,31 +347,11 @@
       + '&body=' + encodeURIComponent(cuerpo);
   }
 
-  async function enviar(){
+  function enviar(){
     if(!validar()) return;
     var doc = construirPDF();
-
-    // sin PDF (librería no disponible): solo correo con datos en texto
-    if(!doc){ abrirCorreo(false); return; }
-
-    var blob = doc.output('blob');
-    var file = new File([blob], nombreArchivo(), {type:'application/pdf'});
-    var asunto = 'Ficha personal Jerez — ' + (v('nombre') || '');
-
-    // móvil / navegadores con compartir de archivos: adjunta el PDF directamente
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      try{
-        await navigator.share({ files:[file], title:asunto, text:textoEmail() });
-        return;
-      }catch(e){
-        if(e && e.name === 'AbortError') return; // el usuario canceló
-        // cualquier otro fallo → respaldo de descarga + correo
-      }
-    }
-
-    // escritorio: descarga el PDF y abre el correo a Producción
-    doc.save(nombreArchivo());
-    abrirCorreo(true);
+    if(doc){ doc.save(nombreArchivo()); }   // descarga el PDF para adjuntar y archivar
+    abrirCorreo(!!doc);                      // abre directamente el correo a Producción
   }
 </script>
 </body>
